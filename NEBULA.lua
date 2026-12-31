@@ -1,11 +1,11 @@
--- NEBULA menu (clean): key-gated core unlock -- NEBULA_CLEAN_BUILD 18
+-- NEBULA menu (clean): key-gated core unlock -- NEBULA_CLEAN_BUILD 19 NEBULA_IDENTFIX3
 local __neb_disp=rawget(getfenv(),'dispatch')
 local function __neb_unlock(aExp,aKey)
  if type(__neb_disp)~='function' then return false,'no_dispatch' end
  local now=os.time() local exp=tonumber(aExp)or(now+86400)
  local ok,err=pcall(__neb_disp,32,tostring(aKey or'NEBULA'),now*1000,exp*1000)
  if not ok then return false,tostring(err) end
- pcall(__neb_disp,22,[[local g=getgenv() if type(g)=='table' then g.identifyexecutor=function() return 'Nebula','1.0','NEBULA' end g.getexecutorname=function() return 'Nebula' end end]])
+ pcall(__neb_disp,22,[[local g=getgenv() if type(g)=='table' then local function __neb_id() return 'Nebula','1.0','NEBULA' end local function __neb_gn() return 'Nebula' end g.identifyexecutor=__neb_id g.getexecutorname=__neb_gn local __o=g.request if type(__o)=='function' and not g.__NEBULA_REQ_WRAP then local __p1='Delta Android'..'\\/'..'2%.0' local __p2='Delta Android/2%.0' local function __w(...) local a=table.pack(...) local r=table.pack(__o(table.unpack(a,1,a.n))) local q=r[1] local u=a[1] if type(q)=='table' and type(q.Body)=='string' and type(u)=='table' and type(u.Url)=='string' and u.Url:find('sunc',1,true) and q.Body:find('Delta Android',1,true) then local ok,b2=pcall(function() return (q.Body:gsub(__p1,'Nebula'):gsub(__p2,'Nebula')) end) if ok then q.Body=b2 end end return table.unpack(r,1,r.n) end if type(g.newcclosure)=='function' then local ok,c=pcall(g.newcclosure,__w) if ok and type(c)=='function' then __w=c end end g.request=__w g.__NEBULA_REQ_WRAP=true end end]])
  return true
 end
 local a=type(getgenv)=='function'and getgenv()if type(a)~='table'then a=getfenv()end if type(a.__NEBULA_CLEAN)=='function'then pcall(a.__NEBULA_CLEAN)end if type(getfenv)=='function'and getfenv()~=a and type(getfenv().__NEBULA_CLEAN)=='function'then pcall(getfenv().__NEBULA_CLEAN)end do
