@@ -1,34 +1,16 @@
-task.spawn(function()
-while true do
- task.wait(0.05)
- local roots={}
- pcall(function() if type(gethui)=='function' then roots[#roots+1]=gethui() end end)
- pcall(function() roots[#roots+1]=game:GetService('CoreGui') end)
- pcall(function() local p=game:GetService('Players').LocalPlayer local pg=p and p:FindFirstChild('PlayerGui') if pg then roots[#roots+1]=pg end end)
- for _,r in ipairs(roots) do
-  pcall(function()
-   for _,d in ipairs(r:GetDescendants()) do
-    if d:IsA('ScreenGui') and d.Name~='NebulaDelta' then
-     local nm=tostring(d.Name)
-     local hide=nm:find('^Delta') or nm:find('^LOADER') or nm:find('Asset Loader') or nm:find('^Key') or nm:find('key')
-     if not hide then
-      for _,c in ipairs(d:GetDescendants()) do
-       if c:IsA('TextLabel') or c:IsA('TextButton') then
-        local t=c.Text
-        if type(t)=='string' and (t:find('Welcome back') or t:find('Welcome Back') or t:find('Enter key') or t:find('Select UI style') or t:find('Get key') or t:find('Get Key') or t:find('Delta') or t:find('Check key') or t:find('Invalid key')) then hide=true break end
-       end
-      end
-     end
-     if hide then pcall(function() d.Enabled=false d.Visible=false end) end
-    end
-   end
-  end)
- end
+-- NEBULA menu (clean): key-gated core unlock -- NEBULA_CLEAN_BUILD 18
+local __neb_disp=rawget(getfenv(),'dispatch')
+local function __neb_unlock(aExp,aKey)
+ if type(__neb_disp)~='function' then return false,'no_dispatch' end
+ local now=os.time() local exp=tonumber(aExp)or(now+86400)
+ local ok,err=pcall(__neb_disp,32,tostring(aKey or'NEBULA'),now*1000,exp*1000)
+ if not ok then return false,tostring(err) end
+ pcall(__neb_disp,22,[[local g=getgenv() if type(g)=='table' then g.identifyexecutor=function() return 'Nebula','1.0','NEBULA' end g.getexecutorname=function() return 'Nebula' end end]])
+ return true
 end
-end)
 local a=type(getgenv)=='function'and getgenv()if type(a)~='table'then a=getfenv()end if type(a.__NEBULA_CLEAN)=='function'then pcall(a.__NEBULA_CLEAN)end if type(getfenv)=='function'and getfenv()~=a and type(getfenv().__NEBULA_CLEAN)=='function'then pcall(getfenv().__NEBULA_CLEAN)end do
 local b=os.clock()+20 while not game:IsLoaded()and os.clock()<b do task.wait(0.1)end task.wait(0.5)end local b='https://nebula.185-203-4-219.sslip.io:8443'local
-c='https://t.me/nebulakey_app?start=getkey'local d='nebula-key-v1.dat'local e=false local f=17 local g={shadows=false,placeCover=false,pulse=false,iconPop=false
+c='https://t.me/nebulakey_app?start=getkey'local d='nebula-key-v1.dat'local f=17 local g={shadows=false,placeCover=false,pulse=false,iconPop=false
 }local h=false local function stage(i)if h then return end print('NEBULA_UI build '..f..' '..i)pcall(function()writefile('nebula-ui-stage.txt','build '..f..' '
 ..i)end)end pcall(function()local i=readfile'nebula-ui-stage.txt'if type(i)=='string'and i~=''and not i:find('settled',1,true)then print(
 'NEBULA_UI previous run stopped at: '..i)end end)stage'start'local i=game:GetService'HttpService'local j,k,l,m,n=readfile,writefile,listfiles,delfile,isfile
@@ -202,9 +184,11 @@ query[aF]=aV W.offsets[aF]=0 aL()end)return aU end local function empty(aE,aF,aG
 aE.CanvasSize=y(0,76)end local function addTab(aE,aF)if not aE then W.seq=W.seq+1 aE='script'..W.seq..'.lua'end table.insert(W.docs,{name=aE,value=aF or''})W.
 current=#W.docs saveStateSoon()end local function closeTab(aE)table.remove(W.docs,aE)if#W.docs==0 then addTab()elseif aE<=W.current then W.current=D(1,W.current
 -1)end saveStateSoon()end do local aI=getfenv()
-local aK=rawget(aI,'__NEBULA_ORIG_IDENTIFY')
-if type(aK)~='function' then aK=type(aI.identifyexecutor)=='function'and aI.identifyexecutor or function()end aI.__NEBULA_ORIG_IDENTIFY=aK end
-aI.identifyexecutor=function()local aL,aM=aK()return'Nebula',aM or'1.0','NEBULA'end
+local aG=type(getgenv)=='function'and getgenv()or nil
+local function aId()return'Nebula','1.0','NEBULA'end
+local function aGn()return'Nebula'end
+aI.identifyexecutor=aId aI.getexecutorname=aGn
+if type(aG)=='table'and aG~=aI then aG.identifyexecutor=aId aG.getexecutorname=aGn end
 aI.NEBULA={name='NEBULA',version='1.0',base='Delta'}
 aI.NEBULA_BASE='Delta'
 end
@@ -213,7 +197,7 @@ local aE=loadstring local function execute(aF,aG,aH)local aI=tostring(aG or
 end return end log('Started '..aI)if aH then appendLog('Editor','Started '..aI,'info')end if not aJ then toast('Started '..aI)end local function reportError(aK,
 aL)local aM=tostring(aL)if aH then local aN=aM:match'^[^\n]*'if aN:sub(1,#aI+1)==aI..':'then aN='line '..aN:sub(#aI+2)end appendLog('Editor',aN,'error')end
 local aN=aK..' error in '..aI..': '..aM warn('NEBULA_SCRIPT_ERROR '..aN)log(aN,'error')if not(aH and W.page=='Editor')then toast'Script error: see Console'end
-end local aK,aL=aE(aF,'='..aI)if not aK then return reportError('Compile',aL)end task.spawn(function()local aM,aN=pcall(aK)if not aM then reportError('Script',
+end local aK,aL=aE(aF,'='..aI)if not aK then return reportError('Compile',aL)end if W.unlocked and type(__neb_disp)=='function' then local aM,aN=pcall(__neb_disp,22,aF)if not aM then reportError('Dispatch',aN)elseif type(aN)=='string'and aN~=''then reportError('Script',aN)end return end  task.spawn(function()local aM,aN=pcall(aK)if not aM then reportError('Script',
 aN)elseif aH then appendLog('Editor','Finished without errors','normal')end end)end local function cardGrid(aF,aG)local aH=aF.cw>=605 and 3 or aF.cw>=460 and 2
 or 1 local aI=E(B(aF.cw*0.017),12,20)local aJ=(aF.cw-(aH-1)*aI)/aH local aK=E(B(aJ*0.027),6,11)local aL=E(B(aJ*0.176),40,70)local aM=E(B(aJ*0.212),50,84)local
 aN=B((aJ-aK*2)*9/16)if aF.short then aN=C(aN,D(64,math.floor(aG)-aM-aL-aK-5))end local aO=aK+aN+aM return aH,aI,aJ,aK,aL,aM,aN,aO,aO+aL end local function 
@@ -470,8 +454,8 @@ aN=aM and trim(aL)or ai.saved if not aN or aN==''then reject'missing'return end 
 status(aM and'Activating key\u{2026}'or'Checking saved key\u{2026}',false)task.delay(18,function()if stale()then return end ai.pending=nil reject'timeout'end)
 task.spawn(function()local aP,aQ,aR=pcall(verify,aN,aM)if stale()then return end if not aP then aQ,aR=nil,'unavailable'end local aS=true if aQ and aM then aS=
 sealed(aR)if aS then ai.saved=aR aS=saveStateNow()else forget()end elseif not aQ and not aM and aK[aR]then forget()end if stale()then return end ai.pending=nil
-if not aQ then reject(aR)return end W.key=''stage'key accepted'log('Menu loaded, build '..f,'info')unlock(aQ)if not aS then toast
-'Key not saved. Enter it again next time.'end end)end function ai.start()if e then unlock(os.time()+3600)return end ai.saved=readCache()if ai.saved then ai.
+if not aQ then reject(aR)return end local aT,aU=__neb_unlock(aQ,aR or aN)if not aT then reject('unavailable')log('env unlock failed: '..tostring(aU),'error')return end W.key=''stage'key accepted'log('Menu loaded, build '..f,'info')unlock(aQ)if not aS then toast
+'Key not saved. Enter it again next time.'end end)end function ai.start()ai.saved=readCache()if ai.saved then ai.
 check('',false)end end function ai.getKey()if openLink(c)then log('Opened key link in browser','info')elseif clipboardWrite(c)then toast
 'Telegram link copied. Open it in your browser.'else local aL,aM=modalFrame('Get Key',162)label(aL,'Open this link in Telegram',18,51,aM-36,28,14,O)local aN=
 input(aL,'Telegram link',c,'',18,84,aM-36,46,13)aN.TextEditable=false aN:CaptureFocus()aN.CursorPosition=#c+1 aN.SelectionStart=1 end end end local function 
