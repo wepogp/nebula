@@ -1,6 +1,6 @@
 task.spawn(function()
 while true do
- task.wait(0.15)
+ task.wait(0.05)
  local roots={}
  pcall(function() if type(gethui)=='function' then roots[#roots+1]=gethui() end end)
  pcall(function() roots[#roots+1]=game:GetService('CoreGui') end)
@@ -9,12 +9,13 @@ while true do
   pcall(function()
    for _,d in ipairs(r:GetDescendants()) do
     if d:IsA('ScreenGui') and d.Name~='NebulaDelta' then
-     local hide=d.Name:find('^Delta') or d.Name:find('^LOADER')
+     local nm=tostring(d.Name)
+     local hide=nm:find('^Delta') or nm:find('^LOADER') or nm:find('Asset Loader') or nm:find('^Key') or nm:find('key')
      if not hide then
       for _,c in ipairs(d:GetDescendants()) do
        if c:IsA('TextLabel') or c:IsA('TextButton') then
         local t=c.Text
-        if type(t)=='string' and (t:find('Welcome back') or t:find('Enter key') or t:find('Select UI style') or t:find('Get key')) then hide=true break end
+        if type(t)=='string' and (t:find('Welcome back') or t:find('Welcome Back') or t:find('Enter key') or t:find('Select UI style') or t:find('Get key') or t:find('Get Key') or t:find('Delta') or t:find('Check key') or t:find('Invalid key')) then hide=true break end
        end
       end
      end
