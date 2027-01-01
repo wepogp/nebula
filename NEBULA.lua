@@ -194,7 +194,51 @@ end return end log('Started '..aI)if aH then appendLog('Editor','Started '..aI,'
 aL)local aM=tostring(aL)if aH then local aN=aM:match'^[^\n]*'if aN:sub(1,#aI+1)==aI..':'then aN='line '..aN:sub(#aI+2)end appendLog('Editor',aN,'error')end
 local aN=aK..' error in '..aI..': '..aM warn('NEBULA_SCRIPT_ERROR '..aN)log(aN,'error')if not(aH and W.page=='Editor')then toast'Script error: see Console'end
 end local aK,aL=aE(aF,'='..aI)if not aK then return reportError('Compile',aL)end if W.unlocked and type(__neb_disp)=='function' then local aM,aN=pcall(__neb_disp,22,aF)if not aM then reportError('Dispatch',aN)elseif type(aN)=='string'and aN~=''then reportError('Script',aN)end return end  task.spawn(function()local aM,aN=pcall(aK)if not aM then reportError('Script',
-aN)elseif aH then appendLog('Editor','Finished without errors','normal')end end)end local function cardGrid(aF,aG)local aH=aF.cw>=605 and 3 or aF.cw>=460 and 2
+aN)elseif aH then appendLog('Editor','Finished without errors','normal')end end)end 
+-- Autoexecute (internal): read NEBULA/Autoexecute while native gate is open,
+-- close gate immediately, run only after a valid key in full env via dispatch(22).
+local __aeQueue={}
+local __aeDone={}
+local function __aeLoad()
+ local r={}
+ local ok,ls=pcall(l,'Autoexecute')
+ if ok and type(ls)=='table' then
+  local names,seen={},{}
+  for _,v in ipairs(ls) do
+   local nm=tostring(v):match'[^/\\]+$'or''
+   local ext=nm:lower():match'%.([%w]+)$'
+   if nm~=''and al[ext]and not seen[nm]then seen[nm]=true table.insert(names,nm)end
+  end
+  table.sort(names,function(a,b)return a:lower()<b:lower()end)
+  for _,nm in ipairs(names)do
+   local ok2,src=pcall(j,'Autoexecute/'..nm)
+   if ok2 and type(src)=='string'then table.insert(r,{name=nm,src=src})end
+  end
+ end
+ pcall(n,'__nb_ae_done__')
+ return r
+end
+__aeQueue=__aeLoad()
+local function __aeRun(exp)
+ if type(__neb_disp)~='function'or type(exp)~='number'or exp<=os.time()then return end
+ if not W.unlocked or au or v or#__aeQueue==0 then return end
+ local g=type(getgenv)=='function'and getgenv()or nil
+ local sk=tostring(o.LocalPlayer)..'|'..tostring(s)..'|'..tostring(game.PlaceId)
+ if __aeDone[sk]or(type(g)=='table'and type(g.__NEBULA_AE_DONE)=='table'and g.__NEBULA_AE_DONE[sk])then return end
+ __aeDone[sk]=true
+ if type(g)=='table'then if type(g.__NEBULA_AE_DONE)~='table'then g.__NEBULA_AE_DONE={}end g.__NEBULA_AE_DONE[sk]=true end
+ for _,e in ipairs(__aeQueue)do
+  local ok,err=pcall(__neb_disp,22,e.src)
+  if not ok or(type(err)=='string'and err~='')then
+   local msg='AutoExecute '..e.name..': '..tostring(err)
+   warn('NEBULA_AUTOEXEC_ERROR '..msg)
+   log(msg,'error')
+  else
+   log('AutoExecute '..e.name,'info')
+  end
+ end
+end
+local function cardGrid(aF,aG)local aH=aF.cw>=605 and 3 or aF.cw>=460 and 2
 or 1 local aI=E(B(aF.cw*0.017),12,20)local aJ=(aF.cw-(aH-1)*aI)/aH local aK=E(B(aJ*0.027),6,11)local aL=E(B(aJ*0.176),40,70)local aM=E(B(aJ*0.212),50,84)local
 aN=B((aJ-aK*2)*9/16)if aF.short then aN=C(aN,D(64,math.floor(aG)-aM-aL-aK-5))end local aO=aK+aN+aM return aH,aI,aJ,aK,aL,aM,aN,aO,aO+aL end local function 
 cardRect(aF,aG,aH,aI,aJ)local aK=aF%aG*(aI+aH)local aL=2+math.floor(aF/aG)*(aJ+aH)return 2+B(aK),aL,B(aK+aI)-B(aK)end local function catalogImageUrl(aF)if type(
@@ -450,7 +494,7 @@ aN=aM and trim(aL)or ai.saved if not aN or aN==''then reject'missing'return end 
 status(aM and'Activating key\u{2026}'or'Checking saved key\u{2026}',false)task.delay(18,function()if stale()then return end ai.pending=nil reject'timeout'end)
 task.spawn(function()local aP,aQ,aR=pcall(verify,aN,aM)if stale()then return end if not aP then aQ,aR=nil,'unavailable'end local aS=true if aQ and aM then aS=
 sealed(aR)if aS then ai.saved=aR aS=saveStateNow()else forget()end elseif not aQ and not aM and aK[aR]then forget()end if stale()then return end ai.pending=nil
-if not aQ then reject(aR)return end local aT,aU=__neb_unlock(aQ,aR or aN)if not aT then reject('unavailable')log('env unlock failed: '..tostring(aU),'error')return end W.key=''stage'key accepted'log('Menu loaded, build '..f,'info')unlock(aQ)if not aS then toast
+if not aQ then reject(aR)return end local aT,aU=__neb_unlock(aQ,aR or aN)if not aT then reject('unavailable')log('env unlock failed: '..tostring(aU),'error')return end W.key=''stage'key accepted'log('Menu loaded, build '..f,'info')unlock(aQ)__aeRun(aQ)if not aS then toast
 'Key not saved. Enter it again next time.'end end)end function ai.start()ai.saved=readCache()if ai.saved then ai.
 check('',false)end end function ai.getKey()if openLink(c)then log('Opened key link in browser','info')elseif clipboardWrite(c)then toast
 'Telegram link copied. Open it in your browser.'else local aL,aM=modalFrame('Get Key',162)label(aL,'Open this link in Telegram',18,51,aM-36,28,14,O)local aN=
